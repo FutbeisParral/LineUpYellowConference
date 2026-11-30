@@ -20,7 +20,6 @@
     .brand-header {
       background: rgba(17, 17, 17, 0.9);
       backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       border: 2px solid #B90000;
       border-radius: 16px;
       padding: 18px;
@@ -58,7 +57,6 @@
     .card-custom {
       background-color: rgba(22, 22, 22, 0.9);
       backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       border: 1px solid #333333;
       border-radius: 14px;
       padding: 20px;
@@ -95,7 +93,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
     }
     .btn-action {
       border-radius: 10px;
@@ -119,7 +116,7 @@
 <body>
 
   <div class="container" style="max-width: 600px;">
-
+    
     <div class="brand-header">
       <img src="https://lh3.googleusercontent.com/d/1bhp5Byxu_4v8aEZNBnZTrJr35zifOBtF" alt="Logo Nation Kickball" class="brand-logo" id="imgLogo">
       <div class="brand-subtitle-top">FUTBEIS PARRAL</div>
@@ -127,20 +124,18 @@
       <p class="text-secondary m-0 mt-1" style="font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 600;">Sistema Oficial de Alineaciones</p>
     </div>
 
-    <div id="alertaError" class="alert alert-danger d-none" role="alert"></div>
-
     <div class="card-custom">
       <h5 class="text-light mb-3" style="font-size: 0.95rem; font-weight: 700; font-family: 'Prosto One'; color: #FFE601;">📋 1. Detalles del Encuentro</h5>
-
+      
       <div class="mb-3">
-        <label for="selectEquipo">Selecciona tu Equipo:</label>
+        <label>Selecciona tu Equipo:</label>
         <select id="selectEquipo" class="form-select" onchange="cargarJugadores()">
           <option value="">Cargando equipos...</option>
         </select>
       </div>
 
       <div class="mb-3">
-        <label for="selectRival">Equipo Rival:</label>
+        <label>Equipo Rival:</label>
         <select id="selectRival" class="form-select">
           <option value="">Cargando rivales...</option>
         </select>
@@ -148,14 +143,14 @@
 
       <div class="row">
         <div class="col-6 mb-3">
-          <label for="selectCampo">Campo:</label>
+          <label>Campo:</label>
           <select id="selectCampo" class="form-select">
             <option value="El Topo">Campo El Topo</option>
             <option value="40-60">Campo 40-60</option>
           </select>
         </div>
         <div class="col-6 mb-3">
-          <label for="txtHora">Hora:</label>
+          <label>Hora:</label>
           <input type="time" id="txtHora" class="form-control">
         </div>
       </div>
@@ -167,14 +162,14 @@
         <span class="badge bg-danger" style="font-size: 0.7rem;">Asigna turnos</span>
       </div>
       <p class="text-secondary" style="font-size: 0.8rem;">Selecciona el número de orden para cada jugador que iniciará el partido.</p>
-
+      
       <div id="listaJugadores"></div>
 
-      <button type="button" class="btn btn-outline-light btn-sm w-100 my-2 py-2" style="border-style: dashed; border-color: #4b5563; border-radius: 10px; font-weight: 600;" onclick="agregarJugadorManual()">
+      <button class="btn btn-outline-light btn-sm w-100 my-2 py-2" style="border-style: dashed; border-color: #4b5563; border-radius: 10px; font-weight: 600;" onclick="agregarJugadorManual()">
         ➕ Agregar Jugador Extra / Refuerzo
       </button>
 
-      <button type="button" id="btnGuardar" class="btn btn-danger-custom btn-action w-100 mt-3 shadow" onclick="procesarLineup()">
+      <button id="btnGuardar" class="btn btn-danger-custom btn-action w-100 mt-3 shadow" onclick="procesarLineup()">
         💾 Registrar y Generar WhatsApp
       </button>
     </div>
@@ -182,7 +177,7 @@
     <div class="card-custom text-center" id="secWhatsApp" style="display:none; background: linear-gradient(135deg, rgba(6, 78, 59, 0.95) 0%, rgba(17, 24, 39, 0.95) 100%); border-color: #059669;">
       <h5 class="text-success mb-2" style="font-weight: 700; font-family: 'Prosto One'; font-size: 1rem;">¡Lineup Guardado con Éxito!</h5>
       <p class="text-light small mb-4">La alineación ha quedado registrada en el sistema oficial de la liga.</p>
-      <a id="btnWhatsApp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-action w-100 shadow">
+      <a id="btnWhatsApp" href="#" target="_blank" class="btn btn-whatsapp btn-action w-100 shadow">
         📲 Compartir Alineación por WhatsApp
       </a>
     </div>
@@ -190,116 +185,76 @@
   </div>
 
   <script>
-    // PEGA AQUÍ LA URL /exec DE LA WEB APP DE ESTE GOOGLE SHEET
-    const APPS_SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_WEB_APP_EXEC";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwa1sV4I93VONqKK4elCR9LnRYu-dww4N7AtzjfRjuSQD5liF8WF1wa5QAjeIM-oLDb/exec";
 
-    function mostrarError(msg) {
-      const box = document.getElementById("alertaError");
-      box.textContent = msg;
-      box.classList.remove("d-none");
+    function inicializarApp() {
+      fetch(API_URL + "?action=getEquipos")
+        .then(function(res) { return res.json(); })
+        .then(function(equipos) {
+          var selEquipo = document.getElementById("selectEquipo");
+          var selRival = document.getElementById("selectRival");
+
+          selEquipo.innerHTML = '<option value="">-- Elige tu equipo --</option>';
+          selRival.innerHTML = '<option value="">-- Elige al rival --</option>';
+
+          if (Array.isArray(equipos) && equipos.length > 0) {
+            equipos.forEach(function(e) {
+              var opt1 = document.createElement("option");
+              opt1.value = e; opt1.text = e;
+              selEquipo.add(opt1);
+
+              var opt2 = document.createElement("option");
+              opt2.value = e; opt2.text = e;
+              selRival.add(opt2);
+            });
+          }
+        })
+        .catch(function(err) {
+          alert("No se pudieron cargar los equipos: " + err.message);
+        });
     }
 
-    function ocultarError() {
-      const box = document.getElementById("alertaError");
-      box.classList.add("d-none");
-      box.textContent = "";
-    }
-
-    async function apiGet(paramsObj) {
-      ocultarError();
-      const url = new URL(APPS_SCRIPT_URL);
-      Object.keys(paramsObj).forEach(function(k) {
-        url.searchParams.set(k, paramsObj[k]);
-      });
-      const resp = await fetch(url.toString(), { method: "GET" });
-      if (!resp.ok) throw new Error("Error de red (" + resp.status + ")");
-      const data = await resp.json();
-      if (data && data.error) throw new Error(data.error);
-      return data;
-    }
-
-    async function apiPost(payloadObj) {
-      ocultarError();
-      const resp = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payloadObj)
-      });
-      if (!resp.ok) throw new Error("Error de red (" + resp.status + ")");
-      const data = await resp.json();
-      if (data && data.error) throw new Error(data.error);
-      return data;
-    }
-
-    async function inicializarApp() {
-      try {
-        const equipos = await apiGet({ action: "getEquipos" });
-        const selEquipo = document.getElementById("selectEquipo");
-        const selRival = document.getElementById("selectRival");
-
-        selEquipo.innerHTML = '<option value="">-- Elige tu equipo --</option>';
-        selRival.innerHTML = '<option value="">-- Elige al rival --</option>';
-
-        if (Array.isArray(equipos) && equipos.length > 0) {
-          equipos.forEach(function(e) {
-            const opt1 = document.createElement("option");
-            opt1.value = e;
-            opt1.text = e;
-            selEquipo.add(opt1);
-
-            const opt2 = document.createElement("option");
-            opt2.value = e;
-            opt2.text = e;
-            selRival.add(opt2);
-          });
-        }
-      } catch (err) {
-        mostrarError("No se pudieron cargar los equipos: " + err.message);
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", inicializarApp);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', inicializarApp);
     } else {
       inicializarApp();
     }
 
-    async function cargarJugadores() {
-      const equipo = document.getElementById("selectEquipo").value;
-      if (!equipo) {
-        document.getElementById("secLineup").style.display = "none";
-        return;
-      }
+    function cargarJugadores() {
+      var equipo = document.getElementById("selectEquipo").value;
+      if (!equipo) return;
 
-      try {
-        const res = await apiGet({ action: "getDatosEquipo", equipo: equipo });
-        const cont = document.getElementById("listaJugadores");
-        cont.innerHTML = "";
+      fetch(API_URL + "?action=getDatosEquipo&equipo=" + encodeURIComponent(equipo))
+        .then(function(res) { return res.json(); })
+        .then(function(res) {
+          var cont = document.getElementById("listaJugadores");
+          cont.innerHTML = "";
 
-        if (res && Array.isArray(res.jugadores) && res.jugadores.length > 0) {
-          res.jugadores.forEach(function(j) {
-            crearFilaJugador(cont, j, false);
-          });
-        }
-        document.getElementById("secLineup").style.display = "block";
-      } catch (err) {
-        mostrarError("No se pudieron cargar los jugadores: " + err.message);
-      }
+          if (res && res.jugadores && res.jugadores.length > 0) {
+            res.jugadores.forEach(function(j) {
+              crearFilaJugador(cont, j, false);
+            });
+          }
+          document.getElementById("secLineup").style.display = "block";
+        })
+        .catch(function(err) {
+          alert("Error al cargar jugadores: " + err.message);
+        });
     }
 
     function crearFilaJugador(contenedor, nombreJugador, esManual) {
-      const row = document.createElement("div");
+      var row = document.createElement("div");
       row.className = "player-row";
 
-      const inputNombreHtml = esManual
-        ? `<input type="text" class="form-control form-control-sm txt-manual" placeholder="Nombre del refuerzo" style="max-width: 65%; padding: 8px;">`
-        : `<span style="font-size: 0.9rem; font-weight: 500; color: #e2e8f0;">${nombreJugador}</span>`;
+      var inputNombreHtml = esManual ?
+        `<input type="text" class="form-control form-control-sm txt-manual" placeholder="Nombre del refuerzo" style="max-width: 55%; padding: 8px;">` :
+        `<span style="font-size: 0.9rem; font-weight: 500; color: #e2e8f0;">${nombreJugador}</span>`;
 
       row.innerHTML = `
         ${inputNombreHtml}
-        <select class="form-select select-turno" style="width: 90px; padding: 8px;" data-nombre="${nombreJugador || ""}" onchange="actualizarTurnosDisponibles()">
+        <select class="form-select select-turno" style="width: 90px; padding: 8px;" data-nombre="${nombreJugador}" onchange="actualizarTurnosDisponibles()">
           <option value="">Turno</option>
-          ${Array.from({ length: 15 }, (_, i) => `<option value="${i + 1}">${i + 1}º</option>`).join("")}
+          ${Array.from({length: 15}, (_, i) => `<option value="${i+1}">${i+1}º</option>`).join('')}
         </select>
       `;
       contenedor.appendChild(row);
@@ -307,21 +262,21 @@
     }
 
     function agregarJugadorManual() {
-      const cont = document.getElementById("listaJugadores");
+      var cont = document.getElementById("listaJugadores");
       crearFilaJugador(cont, "", true);
     }
 
     function actualizarTurnosDisponibles() {
-      const selects = document.querySelectorAll(".select-turno");
-      const seleccionados = [];
+      var selects = document.querySelectorAll(".select-turno");
+      var seleccionados = [];
 
       selects.forEach(function(s) {
         if (s.value) seleccionados.push(s.value);
       });
 
       selects.forEach(function(s) {
-        const valorActual = s.value;
-        const options = s.querySelectorAll("option");
+        var valorActual = s.value;
+        var options = s.querySelectorAll("option");
         options.forEach(function(opt) {
           if (opt.value === "") return;
           if (seleccionados.includes(opt.value) && opt.value !== valorActual) {
@@ -335,45 +290,43 @@
       });
     }
 
-    async function procesarLineup() {
-      const equipo = document.getElementById("selectEquipo").value;
-      const rival = document.getElementById("selectRival").value || "Por definir";
-      const campo = document.getElementById("selectCampo").value;
-      const hora = document.getElementById("txtHora").value || "Por definir";
-      const btnGuardar = document.getElementById("btnGuardar");
+    function procesarLineup() {
+      var equipo = document.getElementById("selectEquipo").value;
+      var rival = document.getElementById("selectRival").value || "Por definir";
+      var campo = document.getElementById("selectCampo").value;
+      var hora = document.getElementById("txtHora").value || "Por definir";
 
-      if (!equipo) {
-        mostrarError("Selecciona tu equipo antes de guardar.");
-        return;
-      }
-
-      const filas = document.querySelectorAll("#listaJugadores > div");
-      const ordenados = [];
+      var filas = document.querySelectorAll("#listaJugadores > div");
+      var ordenados = [];
 
       filas.forEach(function(f) {
-        const selTurno = f.querySelector(".select-turno");
-        const turnoVal = selTurno.value;
+        var selTurno = f.querySelector(".select-turno");
+        var turnoVal = selTurno.value;
 
         if (turnoVal !== "") {
-          let nombreFinal = "";
-          const txtManual = f.querySelector(".txt-manual");
+          var nombreFinal = "";
+          var txtManual = f.querySelector(".txt-manual");
           if (txtManual) {
-            const valManual = txtManual.value.trim();
+            var valManual = txtManual.value.trim();
             if (valManual) nombreFinal = valManual;
           } else {
             nombreFinal = selTurno.getAttribute("data-nombre");
           }
 
           if (nombreFinal) {
-            ordenados.push({ turno: parseInt(turnoVal, 10), nombre: nombreFinal });
+            ordenados.push({ turno: parseInt(turnoVal), nombre: nombreFinal });
           }
         }
       });
 
       ordenados.sort((a, b) => a.turno - b.turno);
-      const lineupFinal = ordenados.map(o => `${o.turno}º - ${o.nombre}`);
+      var lineupFinal = ordenados.map(o => `${o.turno}º - ${o.nombre}`);
 
-      const payload = {
+      var btn = document.getElementById("btnGuardar");
+      btn.disabled = true;
+      btn.textContent = "⏳ Guardando...";
+
+      var payload = {
         action: "guardarLineup",
         equipo: equipo,
         rival: rival,
@@ -382,31 +335,35 @@
         lineup: lineupFinal
       };
 
-      btnGuardar.disabled = true;
-      btnGuardar.textContent = "Guardando...";
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        btn.disabled = false;
+        btn.textContent = "💾 Registrar y Generar WhatsApp";
+        if (data && data.error) throw new Error(data.error);
 
-      try {
-        await apiPost(payload);
+        var msj = `🔴 *LINEUP OFICIAL - FUTBEIS PARRAL / NATION KICKBALL* 🔴\n\n` +
+                  `👥 *Equipo:* ${equipo}\n` +
+                  `⚔️ *Rival:* ${rival}\n` +
+                  `🏟️ *Campo:* ${campo} | ⏰ *Hora:* ${hora}\n\n` +
+                  `📋 *ORDEN AL PATEO:*\n` +
+                  lineupFinal.join("\n") + `\n\n` +
+                  `✔ _Alineación registrada en el sistema de la liga._`;
 
-        const msj =
-          `🔴 *LINEUP OFICIAL - FUTBEIS PARRAL / NATION KICKBALL* 🔴\n\n` +
-          `👥 *Equipo:* ${equipo}\n` +
-          `⚔️ *Rival:* ${rival}\n` +
-          `🏟️ *Campo:* ${campo} | ⏰ *Hora:* ${hora}\n\n` +
-          `📋 *ORDEN AL PATEO:*\n` +
-          lineupFinal.join("\n") +
-          `\n\n✔ _Alineación registrada en el sistema de la liga._`;
-
-        const urlWA = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msj);
+        var urlWA = "https://api.whatsapp.com/send?text=" + encodeURIComponent(msj);
         document.getElementById("btnWhatsApp").href = urlWA;
         document.getElementById("secWhatsApp").style.display = "block";
-        window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-      } catch (err) {
-        mostrarError("No se pudo guardar el lineup: " + err.message);
-      } finally {
-        btnGuardar.disabled = false;
-        btnGuardar.textContent = "💾 Registrar y Generar WhatsApp";
-      }
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      })
+      .catch(function(err) {
+        btn.disabled = false;
+        btn.textContent = "💾 Registrar y Generar WhatsApp";
+        alert("Error al guardar el lineup: " + err.message);
+      });
     }
   </script>
 </body>
